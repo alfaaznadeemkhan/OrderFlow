@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cart - OrderFlow</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- NAVBAR -->
+<nav class="bg-black text-white p-4 flex justify-between">
+
+    <h1 class="text-2xl font-bold">
+        OrderFlow
+    </h1>
+
+    <div class="space-x-4">
+
+        <a href="/products" class="hover:text-gray-300">
+            Products
+        </a>
+
+        <a href="/cart" class="hover:text-gray-300">
+            Cart
+        </a>
+
+        <button
+                onclick="logout()"
+                class="bg-red-500 px-4 py-2 rounded-xl hover:bg-red-600"
+        >
+            Logout
+        </button>
+
+    </div>
+
+</nav>
+
+<!-- PAGE -->
+<div class="max-w-5xl mx-auto p-6">
+
+    <h2 class="text-3xl font-bold mb-6">
+        Your Cart
+    </h2>
+
+    <button
+            onclick="checkoutCart()"
+            class="bg-black text-white px-6 py-3 rounded-2xl mb-6 hover:bg-gray-800"
+    >
+        Place Order
+    </button>
+
+    <!-- CART ITEMS -->
+    <div id="cartItems"
+         class="space-y-4">
+
+    </div>
+
+</div>
+
+<script>
+
+    if(!localStorage.getItem("token")) {
+
+        window.location.href = "/";
+    }
+
+    async function checkoutCart() {
+
+        const response = await fetch(
+            "/api/cart/checkout?email=nadeem@gmail.com",
+            {
+                method: "POST"
+            }
+        );
+
+        const result = await response.text();
+
+        alert(result);
+
+        loadCart();
+    }
+
+    async function loadCart() {
+
+        const response = await fetch(
+            "/api/cart/nadeem%40gmail.com",
+            {
+                headers: {
+                    "Authorization":
+                        "Bearer " + localStorage.getItem("token")
+                }
+            }
+        );
+
+        const cart = await response.json();
+
+        const cartItems =
+            document.getElementById("cartItems");
+
+        cartItems.innerHTML = "";
+
+        for (const product in cart) {
+
+            cartItems.innerHTML += `
+
+            <div class="bg-white p-6 rounded-2xl shadow flex justify-between items-center">
+
+                <div>
+                    <h3 class="text-2xl font-bold">
+                        ${product}
+                    </h3>
+
+                    <p class="text-gray-600">
+                        Quantity: ${cart[product]}
+                    </p>
+                </div>
+
+                <button
+                    onclick="removeItem('${product}')"
+                    class="bg-red-500 text-white px-4 py-2 rounded-xl hover:bg-red-600"
+                >
+                    Remove
+                </button>
+
+            </div>
+            `;
+        }
+    }
+
+    async function removeItem(productName) {
+
+        const response = await fetch(
+            `/api/cart/remove?email=nadeem@gmail.com&productName=${productName}`,
+            {
+                method: "DELETE",
+
+                headers: {
+                    "Authorization":
+                        "Bearer " + localStorage.getItem("token")
+                }
+            }
+        );
+
+        const result = await response.text();
+
+        alert(result);
+
+        loadCart();
+    }
+
+    loadCart();
+
+    function logout() {
+
+        localStorage.removeItem("token");
+
+        localStorage.removeItem("userEmail");
+
+        window.location.href = "/";
+    }
+
+
+</script>
+
+</body>
+</html>

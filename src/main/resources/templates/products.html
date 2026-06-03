@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>OrderFlow Products</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- NAVBAR -->
+<nav class="bg-black text-white p-4 flex justify-between">
+
+  <h1 class="text-2xl font-bold">
+    OrderFlow
+  </h1>
+
+  <div class="space-x-4">
+    <a href="/products" class="hover:text-gray-300">
+      Products
+    </a>
+
+    <a href="/cart" class="hover:text-gray-300">
+      Cart
+    </a>
+
+    <button
+            onclick="logout()"
+            class="bg-red-500 px-4 py-2 rounded-xl hover:bg-red-600"
+    >
+      Logout
+    </button>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="max-w-7xl mx-auto p-6">
+
+  <h2 class="text-3xl font-bold mb-6">
+    Products
+  </h2>
+
+  <!-- PRODUCT GRID -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+    <div
+            th:each="product : ${products}"
+            class="bg-white rounded-2xl shadow-lg p-6"
+    >
+
+      <h3
+              th:text="${product.name}"
+              class="text-2xl font-bold mb-2"
+      >
+      </h3>
+
+      <p
+              th:text="${product.description}"
+              class="text-gray-600 mb-4"
+      >
+      </p>
+
+      <p class="text-xl font-semibold mb-2">
+        ₹ <span th:text="${product.price}"></span>
+      </p>
+
+      <p class="mb-4">
+        Stock:
+        <span th:text="${product.stock}"></span>
+      </p>
+
+      <button
+              th:attr="onclick=
+        'addToCart(\'' + ${product.name} + '\')'"
+              class="bg-black text-white px-4 py-2 rounded-xl hover:bg-gray-800"
+      >
+        Add To Cart
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+  if(!localStorage.getItem("token")) {
+
+    window.location.href = "/";
+  }
+
+  async function addToCart(productName) {
+
+    const response = await fetch(
+            "/api/cart/add",
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization":
+                        "Bearer " + localStorage.getItem("token")
+              },
+
+              body: JSON.stringify({
+                userEmail: localStorage.getItem("userEmail"),
+                productName: productName,
+                quantity: 1
+              })
+            }
+    );
+
+    const result = await response.text();
+
+    alert(result);
+  }
+
+  function logout() {
+
+    localStorage.removeItem("token");
+
+    localStorage.removeItem("userEmail");
+
+    window.location.href = "/";
+  }
+
+</script>
+</body>
+</html>

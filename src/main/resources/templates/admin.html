@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- NAVBAR -->
+<nav class="bg-black text-white p-4 flex justify-between">
+
+  <h1 class="text-2xl font-bold">
+    OrderFlow Admin
+  </h1>
+
+  <div class="space-x-4">
+
+    <a href="/products" class="hover:text-gray-300">
+      Products
+    </a>
+
+    <a href="/cart" class="hover:text-gray-300">
+      Cart
+    </a>
+
+  </div>
+
+</nav>
+
+<!-- PAGE -->
+<div class="max-w-7xl mx-auto p-6">
+
+  <h2 class="text-3xl font-bold mb-6">
+    Add Product
+  </h2>
+
+  <!-- FORM -->
+  <div class="bg-white p-6 rounded-2xl shadow-lg mb-10">
+
+    <div class="grid grid-cols-2 gap-4">
+
+      <input
+              id="name"
+              placeholder="Product Name"
+              class="border p-3 rounded-xl"
+      >
+
+      <input
+              id="description"
+              placeholder="Description"
+              class="border p-3 rounded-xl"
+      >
+
+      <input
+              id="price"
+              type="number"
+              placeholder="Price"
+              class="border p-3 rounded-xl"
+      >
+
+      <input
+              id="stock"
+              type="number"
+              placeholder="Stock"
+              class="border p-3 rounded-xl"
+      >
+
+    </div>
+
+    <button
+            onclick="addProduct()"
+            class="mt-4 bg-black text-white px-6 py-3 rounded-xl hover:bg-gray-800"
+    >
+      Add Product
+    </button>
+
+  </div>
+
+  <!-- PRODUCTS -->
+  <h2 class="text-3xl font-bold mb-6">
+    Inventory
+  </h2>
+
+  <div id="products"
+       class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+  </div>
+
+</div>
+
+<script>
+
+  if(!localStorage.getItem("token")) {
+
+    window.location.href = "/";
+  }
+
+  async function loadProducts() {
+
+    const response = await fetch(
+            "/api/products"
+    );
+
+    const products = await response.json();
+
+    const productsDiv =
+            document.getElementById("products");
+
+    productsDiv.innerHTML = "";
+
+    products.forEach(product => {
+
+      productsDiv.innerHTML += `
+
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+
+                <h3 class="text-2xl font-bold mb-2">
+                    ${product.name}
+                </h3>
+
+                <p class="text-gray-600 mb-2">
+                    ${product.description}
+                </p>
+
+                <p class="font-semibold mb-2">
+                    ₹ ${product.price}
+                </p>
+
+                <p>
+                    Stock: ${product.stock}
+                </p>
+
+            </div>
+            `;
+    });
+  }
+
+  async function addProduct() {
+
+    const response = await fetch(
+            "/api/products",
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type": "application/json",
+
+                "Authorization":
+                        "Bearer " + localStorage.getItem("token")
+              },
+
+              body: JSON.stringify({
+                name:
+                document.getElementById("name").value,
+
+                description:
+                document.getElementById("description").value,
+
+                price:
+                document.getElementById("price").value,
+
+                stock:
+                document.getElementById("stock").value
+              })
+            }
+    );
+
+    const result = await response.json();
+
+    alert("✅ Product Added");
+
+    loadProducts();
+  }
+
+  loadProducts();
+
+</script>
+
+</body>
+</html>
